@@ -30,7 +30,7 @@ export default function MarginSpace() {
   const lastInteractionRef = useRef(Date.now());
   const animationFrameRef = useRef(null);
 
-  // ── 操作系: ダイヤル回転（ホイールイベント）でノイズを削る ──
+// ── ダイヤル回転（ホイールイベント）でノイズを削る ──
   const handleWheel = useCallback(
     (e) => {
       e.preventDefault();
@@ -38,16 +38,17 @@ export default function MarginSpace() {
       setIsInteracting(true);
 
       setNoiseLevel((prev) => {
-        // deltaYが正（下スクロール）= ノイズ減少、負（上スクロール）= ノイズ増加
-        const delta = e.deltaY * DIAL_SENSITIVITY;
+        // 【鷹司の推論によるチューニング】
+        // ノイズが100%に近い時は感度1.0倍、0%に近づくほど感度が最大0.1倍まで落ちる非線形カーブ
+        const frictionMultiplier = Math.max(0.1, Math.pow(prev / 100, 1.5));
+        const dynamicSensitivity = DIAL_SENSITIVITY * frictionMultiplier;
+        
+        const delta = e.deltaY * dynamicSensitivity;
         const nextLevel = prev - delta;
         const clamped = Math.min(Math.max(nextLevel, 0), 100);
-
-        // 禅の境地に到達
         if (clamped <= 0.5 && !hasReachedZen) {
           setHasReachedZen(true);
         }
-
         return clamped;
       });
     },
@@ -60,7 +61,7 @@ export default function MarginSpace() {
     touchStartRef.current = e.touches[0].clientY;
   }, []);
 
-  const handleTouchMove = useCallback(
+const handleTouchMove = useCallback(
     (e) => {
       if (touchStartRef.current === null) return;
       e.preventDefault();
@@ -71,7 +72,11 @@ export default function MarginSpace() {
       setIsInteracting(true);
 
       setNoiseLevel((prev) => {
-        const delta = deltaY * DIAL_SENSITIVITY * 0.5;
+        // 【タッチ操作にも同様の重力を適用】
+        const frictionMultiplier = Math.max(0.1, Math.pow(prev / 100, 1.5));
+        const dynamicSensitivity = DIAL_SENSITIVITY * 0.5 * frictionMultiplier;
+
+        const delta = deltaY * dynamicSensitivity;
         const nextLevel = prev - delta;
         const clamped = Math.min(Math.max(nextLevel, 0), 100);
         if (clamped <= 0.5 && !hasReachedZen) {
