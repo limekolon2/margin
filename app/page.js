@@ -6,13 +6,13 @@ import ConcreteTexture from "./components/ConcreteTexture";
 import LightBeam from "./components/LightBeam";
 import SacredObjects from "./components/SacredObjects";
 import ProgressIndicator from "./components/ProgressIndicator";
+import QuitButton from "./components/QuitButton";
 
 /**
  * 『余白 (MARGIN)』
  * ──────────────────────
- * デジタル枯山水。
- * 過剰なノイズを物理ダイヤルで削ぎ落とし、
- * 究極の均衡を鑑賞する引き算のシミュレーション。
+ * 視界を埋めるノイズを、指先のスクロールで少しずつ削ぎ落としていく。
+ * スコアも、クリアもなく、ただ永続する静寂を追い求める。
  */
 
 // ノイズが自然回復する速度（ノイズは常に微かに戻ろうとする）
@@ -170,6 +170,34 @@ const handleTouchMove = useCallback(
 
       {/* 進捗インジケーター */}
       <ProgressIndicator noiseLevel={noiseLevel} />
+
+      {/* やめてポータルに戻る — ノイズに負けないよう最前面に、ただし静かに */}
+      <div className="absolute top-6 left-6 z-[70]">
+        <QuitButton
+          note="この庭は保存されません。次に開くと、またノイズから始まります。"
+          theme={{
+            panel: "#e4e1dc",
+            text: "#3a3835",
+            sub: "#77736d",
+            border: "rgba(0,0,0,0.12)",
+            accent: "#3a3835",
+            accentText: "#e4e1dc",
+            font: "var(--font-noto-jp), 'Noto Sans JP', sans-serif",
+            radius: 2,
+          }}
+          style={{
+            background: "rgba(200,196,190,0.6)",
+            color: "#77736d",
+            border: "1px solid rgba(0,0,0,0.1)",
+            borderRadius: 2,
+            padding: "6px 12px",
+            fontSize: 10,
+            letterSpacing: "0.3em",
+            cursor: "pointer",
+            fontFamily: "var(--font-noto-jp), 'Noto Sans JP', sans-serif",
+          }}
+        />
+      </div>
 
       {/* 操作ヒント — 初期状態でのみ表示 */}
       <div
